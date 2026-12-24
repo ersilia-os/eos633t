@@ -1,0 +1,66 @@
+{
+  "eos_id": "eos633t",
+  "slug": "moler-enamine-blocks",
+  "task": "Sampling",
+  "subtask": "Generation",
+  "status": "partial",
+  "caveat": "The fragments that guide the generation are a commercial Enamine catalogue extract: check Enamine's terms before reuse. The MoLeR generator was trained on GuacaMol, recorded as a pointer.",
+  "licence_note": "The entries carry different licences: ChEMBL's CC BY-SA 3.0 for GuacaMol, Enamine's terms for the fragments. Licence values are copied from the December record and are under review.",
+  "label_origin": "none",
+  "negatives": "none",
+  "training_subset": "full",
+  "data_match": "exact",
+  "libraries": [
+    {
+      "name": "guacamol-v1",
+      "status": "pointer",
+      "dataset_role": "generative-training",
+      "dataset": "GuacaMol standardised dataset (derived from ChEMBL 24), GuacaMol v1 (train/valid/test .smiles files)",
+      "n_compounds": 1273104,
+      "reason_code": "public_dataset",
+      "reason": "The model loads a MoLeR VAE checkpoint (checkpoints/MODEL_DIR) via molecule-generation's load_model_from_directory and uses its encoder/decoder; the upstream microsoft/molecule-generation README distributes exactly one default-hyperparameter checkpoint and documents GuacaMol-format data with those row counts. GuacaMol's own README states the training set is standardised ChEMBL, so ChEMBL's CC-BY-SA-3.0 propagates.",
+      "dataset_url": "https://figshare.com/projects/GuacaMol/56639",
+      "data_license": "CC-BY-SA-3.0",
+      "data_license_source": "https://chembl.gitbook.io/chembl-interface-documentation/about",
+      "data_license_basis": "database-terms",
+      "evidence": "ersilia-os/eos633t model/framework/code/main.py (MODEL_DIR, load_model_from_directory); Dockerfile (molecule-generation==0.4.1); microsoft/molecule-generation README (figshare checkpoint link, GuacaMol format, 'Wrote 1273104 datapoints to .../train.jsonl.gz'); BenevolentAI/guacamol README (ChEMBL-derived dataset, figshare download links)",
+      "confidence": "medium",
+      "note": "1,273,104 training, 79,568 validation and 238,706 test molecules, as reported by the MoLeR preprocessing output; the address holds all three splits. The December record says the training file could be stored (1.27M SMILES). The training file alone was used for training.",
+      "training_subset": "none",
+      "data_match": "none"
+    },
+    {
+      "name": "enamine-building-blocks",
+      "status": "stored",
+      "dataset_role": "fragment-library",
+      "dataset": "Enamine building blocks / fragments set shipped as fragments_from_enamine.smi",
+      "file": "data/fragments.csv",
+      "n_rows": 254517,
+      "label_type": "none",
+      "n_unparseable_smiles": 1,
+      "source": "https://github.com/ersilia-os/eos633t/blob/531a8178e9577e1cdee13af6b02d991ff90acd6a/model/checkpoints/fragments_from_enamine.smi",
+      "dataset_url": "https://enamine.net/building-blocks",
+      "data_license": "LicenseRef-Proprietary-Enamine",
+      "data_license_source": "https://enamine.net/building-blocks",
+      "data_license_basis": "database-terms",
+      "reason": "main.py reads BLOCKS_LIST = checkpoints/fragments_from_enamine.smi at run time and encodes batches of these blocks, decoding them onto the input molecule's Murcko scaffold. The fragment pool is a fixed library the model draws from, not just an example input.",
+      "evidence": "ersilia-os/eos633t model/framework/code/main.py (BLOCKS_LIST, read_blocks, scaffold_based_sampling); access.json (checkpoints public); file downloaded from the public eosvc S3 bucket and row-counted",
+      "confidence": "high",
+      "note": "Version not recorded; download date unknown. Stored in the public bucket because the same 254,517 SMILES are public in model/checkpoints/fragments_from_enamine.smi."
+    }
+  ],
+  "approvals": [
+    {
+      "gate": "bucket",
+      "decision": "public",
+      "by": "GemmaTuron",
+      "date": "2026-12-03",
+      "note": "moved from the private bucket: the fragments are already public in model/checkpoints/"
+    }
+  ],
+  "migration": {
+    "from": "December 2026 record (training_data.json with provenance table)",
+    "collected": "December 2026",
+    "converted": "2026-12-23"
+  }
+}
